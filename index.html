@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b17">
+<title>Football Live</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#071b17;--panel:#102923;--panel2:#17372f;--green:#36df91;--muted:#9bb5aa;--white:#f4fff9;--line:#24483e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#12372c 0,#071b17 52%);color:var(--white);font-family:system-ui,-apple-system,Arial,sans-serif;padding-bottom:84px}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:23px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.livepill{border:1px solid #2c7457;background:#123b2b;color:#72f5b4;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:700}
+main{padding:0 14px;max-width:700px;margin:auto}.hero{background:linear-gradient(135deg,#1b6145,#10382c 70%);border:1px solid #2b7956;border-radius:22px;padding:18px;margin:8px 0 18px;box-shadow:0 14px 34px #0004}
+.hero small{color:#b7f5d4}.hero h1{font-size:25px;line-height:1.2;margin:7px 0}.hero p{font-size:13px;color:#d1f2df;margin:0}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}.sectionhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:#cfe4d9;border-radius:20px;padding:8px 13px;font-size:12px}.chip.active{background:var(--green);border-color:var(--green);color:#052016;font-weight:800}
+.card{background:linear-gradient(150deg,#142f28,#0e241f);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.matchtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin-bottom:13px}.league{color:#c3e5d3}.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.team{text-align:center;font-weight:700;font-size:13px}.crest{width:36px;height:36px;margin:0 auto 7px;border-radius:50%;background:#214b3b;display:grid;place-items:center;font-size:17px}.score{text-align:center;font-size:22px;font-weight:900;min-width:62px}.status{font-size:10px;color:var(--green);font-weight:700;margin-top:3px}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+button{font:inherit;cursor:pointer}.action{border:0;background:var(--green);color:#052016;border-radius:11px;padding:10px 13px;font-weight:800;font-size:12px}.secondary{border:1px solid var(--line);background:#17372f;color:#dff8e9;border-radius:11px;padding:9px 12px;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#081c17ed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#9bb5aa;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:62px}nav button b{font-size:19px}nav button.active{color:var(--green)}
+.page{display:none}.page.active{display:block}
+input{width:100%;background:#081c17;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;font:inherit;outline:none}
+.teamrow{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line);gap:10px}.teamrow strong{font-size:13px}.teamrow small{display:block;color:var(--muted);font-size:11px}
+.watchlink{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--white);background:#142f28;border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:10px}.watchlink b{font-size:14px}.watchlink small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.notice{font-size:11px;color:var(--muted);line-height:1.6;background:#0c241e;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.refresh{border:0;background:none;color:var(--green);font-size:12px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FOOTBALL <span>LIVE</span></div><div class="sub">כל הכדורגל במקום אחד</div></div><div class="livepill">● LIVE SCORES</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><small>ברוך הבא לאצטדיון שלך</small><h1>המשחקים שאתה אוהב.<br>במקום אחד.</h1><p>תוצאות, משחקים קרובים וקישורים לצפייה חוקית.</p></div>
+ <div class="sectionhead"><h2>משחקים נבחרים</h2><button class="refresh" onclick="loadMatches()">רענון ↻</button></div>
+ <div id="homeMatches"></div>
+ <div class="sectionhead"><h2>הקבוצות שלך</h2><button class="refresh" onclick="showPage('favorites')">עריכה ←</button></div>
+ <div id="homeFavs" class="card"></div>
+</section>
+<section id="matches" class="page">
+ <div class="sectionhead"><h2>כל המשחקים</h2><span class="muted">מתעדכן אוטומטית</span></div>
+ <div class="filters" id="leagueFilters"></div><div id="allMatches"></div>
+</section>
+<section id="favorites" class="page">
+ <div class="sectionhead"><h2>הקבוצות המועדפות</h2></div>
+ <p class="muted">חפש קבוצה והוסף אותה לרשימה שלך. הבחירה נשמרת בטלפון.</p>
+ <input id="teamSearch" placeholder="חיפוש קבוצה, למשל Barcelona..." oninput="renderTeamPicker()">
+ <div id="teamPicker" class="card" style="margin-top:12px"></div>
+ <div class="sectionhead"><h2>נבחרו</h2><span class="muted" id="favCount"></span></div><div id="selectedTeams" class="card"></div>
+</section>
+<section id="watch" class="page">
+ <div class="sectionhead"><h2>איפה אפשר לצפות?</h2></div>
+ <p class="muted">קישורים לשירותים ולבעלי זכויות שידור רשמיים בישראל.</p>
+ <a class="watchlink" href="https://www.sport5.co.il/" target="_blank" rel="noopener"><span><b>ערוץ הספורט</b><small>אתר, שידורים ותכנים רשמיים</small></span><strong>↗</strong></a>
+ <a class="watchlink" href="https://www.sport5.co.il/" target="_blank" rel="noopener"><span><b>צ'רלטון / ספורט 1</b><small>מידע על שידורי כדורגל בישראל</small></span><strong>↗</strong></a>
+ <a class="watchlink" href="https://www.uefa.tv/" target="_blank" rel="noopener"><span><b>UEFA.tv</b><small>תקצירים, תכנים וסרטונים רשמיים; לא כל משחק בשידור חי</small></span><strong>↗</strong></a>
+ <a class="watchlink" href="https://www.laliga.com/en-GB" target="_blank" rel="noopener"><span><b>LaLiga</b><small>תקצירים ועדכונים רשמיים</small></span><strong>↗</strong></a>
+ <div class="notice">זמינות משחקים לצפייה תלויה בזכויות השידור ובמנוי שלך. האפליקציה אינה מארחת שידורים פיראטיים ואינה מבטיחה שכל משחק יהיה זמין בחינם.</div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>בית</button>
+ <button data-page="matches" onclick="showPage('matches')"><b>⚽</b>משחקים</button>
+ <button data-page="favorites" onclick="showPage('favorites')"><b>★</b>מועדפים</button>
+ <button data-page="watch" onclick="showPage('watch')"><b>▶</b>צפייה</button>
+</nav>
+<script>
+const leagues=[
+ {id:'eng.1',name:'פרמייר ליג'},{id:'esp.1',name:'לה ליגה'},{id:'uefa.champions',name:'ליגת האלופות'},
+ {id:'ita.1',name:'סרייה א׳'},{id:'ger.1',name:'בונדסליגה'},{id:'fra.1',name:'ליגה צרפתית'}
+];
+const knownTeams=[
+['Barcelona','ברצלונה','🇪🇸'],['Real Madrid','ריאל מדריד','🇪🇸'],['Atletico Madrid','אתלטיקו מדריד','🇪🇸'],
+['Manchester City','מנצ׳סטר סיטי','🏴'],['Manchester United','מנצ׳סטר יונייטד','🏴'],['Liverpool','ליברפול','🏴'],
+['Arsenal','ארסנל','🏴'],['Chelsea','צ׳לסי','🏴'],['Tottenham Hotspur','טוטנהאם','🏴'],
+['Bayern Munich','באיירן מינכן','🇩🇪'],['Borussia Dortmund','דורטמונד','🇩🇪'],['Paris Saint-Germain','פריז סן ז׳רמן','🇫🇷'],
+['Inter Milan','אינטר','🇮🇹'],['AC Milan','מילאן','🇮🇹'],['Juventus','יובנטוס','🇮🇹'],['Napoli','נאפולי','🇮🇹'],
+['Beitar Jerusalem','בית״ר ירושלים','🇮🇱'],['Maccabi Tel Aviv','מכבי תל אביב','🇮🇱'],['Hapoel Tel Aviv','הפועל תל אביב','🇮🇱']
+];
+let favorites=JSON.parse(localStorage.getItem('fl_favs')||'["Barcelona"]');
+let activeLeague='all', matches=[], loading=false;
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='favorites'){renderTeamPicker();renderSelected()} }
+function saveFavs(){localStorage.setItem('fl_favs',JSON.stringify(favorites));renderSelected();renderHomeFavs();renderHomeMatches()}
+function toggleFav(name){favorites=favorites.includes(name)?favorites.filter(x=>x!==name):[...favorites,name];saveFavs();renderTeamPicker()}
+function renderHomeFavs(){let el=document.getElementById('homeFavs');el.innerHTML=favorites.length?favorites.map(n=>`<span style="display:inline-block;background:#214b3b;border-radius:20px;padding:7px 10px;margin:3px;font-size:12px">${teamName(n)}</span>`).join(''):'<div class="empty">עדיין לא בחרת קבוצות. הוסף קבוצות במסך מועדפים.</div>'}
+function teamName(n){let t=knownTeams.find(x=>x[0]===n);return t?t[1]:n}
+function renderSelected(){document.getElementById('favCount').textContent=favorites.length+' קבוצות';document.getElementById('selectedTeams').innerHTML=favorites.length?favorites.map(n=>`<div class="teamrow"><strong>${teamName(n)}</strong><button class="secondary" onclick="toggleFav('${n.replace(/'/g,"\\'")}')">הסר</button></div>`).join(''):'<div class="empty">אין קבוצות עדיין</div>'}
+function renderTeamPicker(){let q=(document.getElementById('teamSearch').value||'').toLowerCase();let list=knownTeams.filter(t=>(t[0]+' '+t[1]).toLowerCase().includes(q));document.getElementById('teamPicker').innerHTML=list.map(t=>`<div class="teamrow"><div><strong>${t[2]} ${t[1]}</strong><small>${t[0]}</small></div><button class="${favorites.includes(t[0])?'secondary':'action'}" onclick="toggleFav('${t[0]}')">${favorites.includes(t[0])?'נבחרה ✓':'הוסף +'}</button></div>`).join('')||'<div class="empty">לא נמצאה קבוצה</div>'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function matchCard(m){let comp=m.league||'כדורגל';let status=m.status||'';let score=(m.home_score!=null&&m.away_score!=null)?`${m.home_score} : ${m.away_score}`:'– : –';let when=m.date?new Date(m.date).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';return `<div class="card"><div class="matchtop"><span class="league">${esc(comp)}</span><span>${esc(status||when)}</span></div><div class="teams"><div class="team"><div class="crest">⚽</div>${esc(m.home)}</div><div class="score">${score}<div class="status">${esc(status)}</div></div><div class="team"><div class="crest">⚽</div>${esc(m.away)}</div></div></div>`}
+async function getLeague(l){let url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${l.id}/scoreboard`;let r=await fetch(url);if(!r.ok)throw Error('network');let j=await r.json();return (j.events||[]).map(e=>{let c=e.competitions?.[0],a=c?.competitors||[],h=a.find(x=>x.homeAway==='home'),v=a.find(x=>x.homeAway==='away');return {league:l.name,home:h?.team?.displayName||'קבוצה',away:v?.team?.displayName||'קבוצה',home_score:h?.score??null,away_score:v?.score??null,status:c?.status?.type?.shortDetail||e.status?.type?.shortDetail||'',date:e.date,live:c?.status?.type?.state==='in'}})}
+async function loadMatches(){if(loading)return;loading=true;document.getElementById('allMatches').innerHTML='<div class="empty">טוען משחקים…</div>';try{let groups=await Promise.allSettled(leagues.map(getLeague));matches=groups.flatMap(x=>x.status==='fulfilled'?x.value:[]);matches.sort((a,b)=>(b.live?1:0)-(a.live?1:0)||new Date(a.date)-new Date(b.date));renderAll();renderHomeMatches()}catch(e){document.getElementById('allMatches').innerHTML='<div class="empty">לא הצלחנו לטעון כרגע. בדוק חיבור לאינטרנט ונסה שוב.</div>'}finally{loading=false}}
+function renderAll(){let arr=activeLeague==='all'?matches:matches.filter(m=>m.league===activeLeague);document.getElementById('allMatches').innerHTML=arr.length?arr.map(matchCard).join(''):'<div class="empty">אין כרגע משחקים להצגה בליגות שנבחרו.</div>'}
+function renderHomeMatches(){let arr=matches.filter(m=>favorites.some(f=>m.home.toLowerCase().includes(f.toLowerCase())||f.toLowerCase().includes(m.home.toLowerCase())||m.away.toLowerCase().includes(f.toLowerCase())||f.toLowerCase().includes(m.away.toLowerCase())));if(!arr.length)arr=matches.filter(m=>m.live).slice(0,4);document.getElementById('homeMatches').innerHTML=arr.length?arr.slice(0,5).map(matchCard).join(''):'<div class="card empty">אין כרגע משחקים של הקבוצות המועדפות. בדוק שוב בהמשך.</div>';renderHomeFavs()}
+document.getElementById('leagueFilters').innerHTML='<button class="chip active" onclick="setLeague(this,\'all\')">הכול</button>'+leagues.map(l=>`<button class="chip" onclick="setLeague(this,'${l.name}')">${l.name}</button>`).join('');
+function setLeague(el,n){activeLeague=n;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderAll()}
+renderTeamPicker();renderSelected();renderHomeFavs();loadMatches();setInterval(loadMatches,60000);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

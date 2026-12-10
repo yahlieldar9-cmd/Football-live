@@ -1,0 +1,12 @@
+{
+  "name": "Football Live",
+  "short_name": "Football Live",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071b17",
+  "theme_color": "#071b17",
+  "description": "תוצאות כדורגל, קבוצות מועדפות וקישורי צפייה רשמיים",
+  "icons": []
+}
